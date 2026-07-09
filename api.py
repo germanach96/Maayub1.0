@@ -36,14 +36,15 @@ def leer_token():
     return token
 
 
-def buscar_vuelos(origen, destino=None, mes=None, one_way=True, limite=100, token=None):
+def buscar_vuelos(origen=None, destino=None, mes=None, one_way=True, limite=100, token=None):
     """
     Hace UNA llamada a la API y devuelve la lista de vuelos SIN RECORTAR
     (cada vuelo es un diccionario con todos los campos que da la API).
 
     Parámetros:
-      - origen: código IATA obligatorio (ej. 'BCN').
+      - origen: código IATA (ej. 'BCN') o None para DESCUBRIR orígenes.
       - destino: código IATA (ej. 'AMS') o None para DESCUBRIR destinos.
+        (Hay que dar al menos uno de los dos: origen o destino.)
       - mes: 'YYYY-MM' (mes entero) o 'YYYY-MM-DD' (día). None = la API decide.
       - one_way: True  -> solo ida (sin fecha de vuelta).
                  False -> ida y vuelta EMPAREJADA por la API (trae 'return_at').
@@ -53,17 +54,20 @@ def buscar_vuelos(origen, destino=None, mes=None, one_way=True, limite=100, toke
     Devuelve: lista de vuelos (puede estar vacía; vacío casi nunca es un error,
     suele ser que la caché no tiene esa combinación).
     """
+    if not origen and not destino:
+        raise ValueError("Hay que indicar al menos un origen o un destino.")
     if token is None:
         token = leer_token()
 
     parametros = {
-        "origin": origen,
         "currency": config.MONEDA,
         "market": config.MERCADO,
         "one_way": "true" if one_way else "false",
         "limit": limite,
         "token": token,
     }
+    if origen:
+        parametros["origin"] = origen
     if destino:
         parametros["destination"] = destino
     if mes:
