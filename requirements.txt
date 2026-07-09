@@ -2,4 +2,5 @@
 # Instalar con:  pip install -r requirements.txt
 
 requests>=2.30      # para hacer las llamadas a la API de Aviasales
-# streamlit        # (se añadirá cuando montemos la web)
+streamlit>=1.30     # la web local (formulario, tablas, botones)
+pandas>=2.0         # tablas de resultados y exportar a CSV

@@ -114,8 +114,17 @@ Lo que genera oportunidades sin necesidad de medias:
 - Consultar varios `market` y combinar.
 - Definir el emparejamiento ida/vuelta (hoy: no se empareja).
 
-## Estructura del proyecto (se irá construyendo paso a paso)
+## Estructura del proyecto (construida)
 - `token` — el token (ignorado por git).
 - `.gitignore`
+- `config.py` — ajustes fijos (origen, moneda, mercado, URL, horizonte 12 meses).
+- `api.py` — motor: `leer_token()`, `buscar_vuelos()`, `enlace_completo()`.
+- `cazadores.py` — los 5 bloques (motor común `buscar_por_rango` + Bloque 5).
+- `buscador.py` — orquestador: junta bloques × meses, aplica tipo/presupuesto.
+- `app.py` — la web (Streamlit): formulario, progreso, tablas, export CSV.
+- `requirements.txt` — requests, streamlit, pandas.
+- `README.md` — cómo instalar y usar.
 - `CLAUDE.md` — este cuaderno.
-- (pendiente) config, motor de API, un archivo por bloque, la web (Streamlit).
+
+### Cómo se abre la web
+`pip install -r requirements.txt` y luego `streamlit run app.py`.
