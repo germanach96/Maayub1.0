@@ -10,3 +10,6 @@ venv/
 # Exportaciones locales de resultados
 exports/
 *.csv
+
+# HTML generado (foto de datos, personal)
+radar_vuelos.html

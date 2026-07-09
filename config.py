@@ -31,3 +31,7 @@ ARCHIVO_TOKEN = "token"
 # Pausa (segundos) entre llamadas, para no acercarnos al límite de la API
 # (600 peticiones por minuto). Con 0.1s vamos muy holgados.
 PAUSA_ENTRE_LLAMADAS = 0.1
+
+# Cuántas veces reintentar una llamada si la API da un error TEMPORAL
+# (502/503/504/429 o corte de conexión). Con esperas crecientes (1s, 2s, 4s...).
+MAX_REINTENTOS = 4

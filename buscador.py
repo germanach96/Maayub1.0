@@ -109,7 +109,12 @@ def buscar(origen=None, formato=None, tipo=None, mes=None, presupuesto=None,
         acumulado = {"ida_vuelta": [], "solo_ida": []}
         for m in meses:
             avanzar(f"{nombre} · {m}")
-            bolsas = funcion(origen, mes=m, presupuesto=presupuesto, token=token)
+            try:
+                bolsas = funcion(origen, mes=m, presupuesto=presupuesto, token=token)
+            except RuntimeError as e:
+                # Un mes que falla no debe tumbar todo el barrido: lo saltamos.
+                print(f"    (aviso) salto {nombre} {m}: {e}")
+                continue
             acumulado["ida_vuelta"].extend(bolsas["ida_vuelta"])
             acumulado["solo_ida"].extend(bolsas["solo_ida"])
         # Aplicar tipo y reordenar por precio (ya vienen de varios meses juntos).
@@ -124,9 +129,13 @@ def buscar(origen=None, formato=None, tipo=None, mes=None, presupuesto=None,
         potenciales = {"salientes": [], "entrantes": []}
         for m in meses:
             avanzar(f"Medias señales · {m}")
-            p = cazadores.oportunidades_potenciales(
-                origen, mes=m, presupuesto=presupuesto, token=token
-            )
+            try:
+                p = cazadores.oportunidades_potenciales(
+                    origen, mes=m, presupuesto=presupuesto, token=token
+                )
+            except RuntimeError as e:
+                print(f"    (aviso) salto Medias señales {m}: {e}")
+                continue
             potenciales["salientes"].extend(p["salientes"])
             potenciales["entrantes"].extend(p["entrantes"])
         potenciales["salientes"].sort(key=lambda v: v.get("price", 0))

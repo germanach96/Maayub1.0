@@ -73,17 +73,33 @@ def buscar_vuelos(origen=None, destino=None, mes=None, one_way=True, limite=100,
     if mes:
         parametros["departure_at"] = mes
 
-    respuesta = requests.get(config.URL_API, params=parametros, timeout=30)
-    respuesta.raise_for_status()  # si la API da error HTTP, lo lanza aquí
-    datos = respuesta.json()
+    # A veces la API da errores TEMPORALES (502/503/504) o se corta la conexión.
+    # No queremos que un bache tumbe todo un barrido de 12 meses: reintentamos
+    # unas cuantas veces con esperas crecientes (1s, 2s, 4s...).
+    ultimo_error = None
+    for intento in range(config.MAX_REINTENTOS):
+        try:
+            respuesta = requests.get(config.URL_API, params=parametros, timeout=30)
+            if respuesta.status_code in (429, 502, 503, 504):
+                raise requests.exceptions.HTTPError(
+                    f"{respuesta.status_code} temporal", response=respuesta
+                )
+            respuesta.raise_for_status()
+            datos = respuesta.json()
+            if not datos.get("success", False):
+                raise RuntimeError(f"La API respondió sin éxito: {datos}")
+            time.sleep(config.PAUSA_ENTRE_LLAMADAS)
+            return datos.get("data", [])
+        except (requests.exceptions.RequestException, RuntimeError) as e:
+            ultimo_error = e
+            if intento < config.MAX_REINTENTOS - 1:
+                time.sleep(2 ** intento)  # 1s, 2s, 4s...
 
-    if not datos.get("success", False):
-        raise RuntimeError(f"La API respondió sin éxito: {datos}")
-
-    # Pausa breve para respetar el límite de peticiones (600/min).
-    time.sleep(config.PAUSA_ENTRE_LLAMADAS)
-
-    return datos.get("data", [])
+    # Si tras todos los reintentos sigue fallando, avisamos con claridad.
+    raise RuntimeError(
+        f"La API falló repetidamente ({origen or '???'}->{destino or '???'}, "
+        f"{mes or 'sin mes'}) tras {config.MAX_REINTENTOS} intentos: {ultimo_error}"
+    )
 
 
 def enlace_completo(vuelo):
