@@ -1,0 +1,12 @@
+# Nunca subir el token de la API a GitHub
+token
+
+# Ficheros temporales de Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Exportaciones locales de resultados
+exports/
+*.csv
