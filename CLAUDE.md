@@ -11,8 +11,20 @@ de producción) para DESCUBRIR oportunidades de vuelo desde un aeropuerto de
 origen (por defecto BCN). No busca una ruta concreta (para eso está Skyscanner):
 rastrea la caché de Aviasales para decir A DÓNDE y CUÁNDO se puede volar barato.
 
-El corazón del proyecto NO es listar vuelos baratos, sino detectar precios
-**anormalmente bajos** respecto a lo normal de cada ruta (ver sección Bloques).
+## Qué es una OPORTUNIDAD (definición vigente, simplificada)
+
+Una oportunidad es, sin más: **un viaje que existe + encaja con el formato
+buscado + cabe en el presupuesto** (si se puso uno). La herramienta ENCUENTRA y
+MUESTRA; si algo es "ganga" lo juzga el autor con lo que ya sabe.
+
+⚠️ DESCARTADO (antes se planteaba, ya NO se hace): comparar con la mediana/media
+histórica de la ruta, umbrales de "-X %", mínimos de muestras. La caché es
+irregular y no da para estadística fiable. Nada de rankings por "anomalía".
+
+Lo que genera oportunidades sin necesidad de medias:
+- No fijar destino → descubrir a dónde se puede ir.
+- Poner presupuesto → "enséñame todo lo que baje de 60 €".
+- No fijar mes → barrer varios meses buscando dónde cae barato.
 
 ## La fuente de datos
 
@@ -50,8 +62,16 @@ El corazón del proyecto NO es listar vuelos baratos, sino detectar precios
   que la rusa, que es la de por defecto). Cada petición bebe de UNA sola caché.
 - `one_way=true`: solo ida.
 - `limit`: nº máximo de resultados.
-- `min_trip_duration` / `max_trip_duration` (en días): la API empareja ida y
-  vuelta respetando la duración. (Pendiente de re-verificar en este proyecto.)
+- `one_way`: `true` = solo ida (respuestas con `duration_back: 0`, sin
+  `return_at`). `false` = **ida y vuelta EMPAREJADA por la API** (trae
+  `return_at` y `duration_back` != 0). ✅ VERIFICADO. Por defecto parece
+  comportarse como `one_way=true`.
+- ⚠️ `min_trip_duration` / `max_trip_duration` (en días): **NO FUNCIONAN en este
+  endpoint. La API los IGNORA.** ✅ VERIFICADO 2026-07: misma consulta con 6-8,
+  con 1-2 y sin filtro devolvió la MISMA lista de duraciones
+  `[0,1,2,2,2,2,3,3,5,5,5,5,6,7,7,7,13,14]`. → Conclusión: el filtro de duración
+  (y de días de la semana en el Weekend) lo hacemos NOSOTROS en nuestro código,
+  calculando los días entre `departure_at` y `return_at`.
 - `direct=true`: solo vuelos directos. (Pendiente de re-verificar.)
 
 ### Campos que devuelve cada vuelo (visto en BCN→OPO, 2026-08, one_way)
@@ -77,14 +97,22 @@ El corazón del proyecto NO es listar vuelos baratos, sino detectar precios
   probable el vacío. Se ensancha (mes entero, ruta popular) para comprobar.
 - Ejemplo real: BCN→OPO one_way en 2026-08 devolvió 2 vuelos (25€ y 30€).
 
-## Pendiente de decidir / investigar
-- Lógica de detección de oportunidades (mediana por ruta, umbral de descuento,
-  mínimo de muestras). A DISCUTIR antes de implementar.
-- Endpoint `get_special_offers` (precios anormalmente bajos): investigar si
-  conviene usarlo, combinarlo o ignorarlo.
-- Emparejamiento ida/vuelta en modo one-way: de momento NO se empareja; se
-  traen las dos bolsas por separado. Se definirá al ver los datos.
-- Consultar varios `market` y combinar: para más adelante.
+## Decisiones YA TOMADAS (2026-07)
+- **Sin detección de anomalías.** Una oportunidad = viaje que existe + encaja +
+  cabe en presupuesto. La herramienta muestra; el autor juzga.
+- **Idas sueltas**: en modo one-way NO se emparejan; se muestran por separado.
+- **Orden en pantalla**: por precio, de menor a mayor (provisional, revisable).
+- **Horizonte sin mes**: barrer **12 meses** hacia delante. (Muchas llamadas →
+  meter pausas para respetar el límite de 600/min.)
+- **Frescura**: mostrar `expires_at`/`found_at` cuando venga; si no, aviso
+  general de "confirma en el enlace".
+- **Filtro de duración**: lo hace NUESTRO código (la API ignora
+  min/max_trip_duration), calculando días entre `departure_at` y `return_at`.
+
+## Pendiente de investigar (para más adelante)
+- Endpoint `get_special_offers`: de momento IGNORADO (encaja con "sin anomalías").
+- Consultar varios `market` y combinar.
+- Definir el emparejamiento ida/vuelta (hoy: no se empareja).
 
 ## Estructura del proyecto (se irá construyendo paso a paso)
 - `token` — el token (ignorado por git).

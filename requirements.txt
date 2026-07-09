@@ -1,0 +1,5 @@
+# Librerías que necesita el proyecto.
+# Instalar con:  pip install -r requirements.txt
+
+requests>=2.30      # para hacer las llamadas a la API de Aviasales
+# streamlit        # (se añadirá cuando montemos la web)
